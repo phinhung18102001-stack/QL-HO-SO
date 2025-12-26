@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Hồ Sơ</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body { font-family: sans-serif; max-width: 500px; margin: 50px auto; padding: 20px; border: 1px solid #ddd; border-radius: 10px; }
+        input, button { width: 100%; padding: 10px; margin: 10px 0; box-sizing: border-box; }
+        button { background: #3ecf8e; color: white; border: none; cursor: pointer; border-radius: 5px; }
+        .item { background: #f9f9f9; padding: 10px; margin-top: 5px; border-radius: 5px; border-left: 5px solid #3ecf8e; }
+    </style>
+</head>
+<body>
+    <h3>📁 Lưu Trữ Hồ Sơ Qua Các Năm</h3>
+    <input type="text" id="txtContent" placeholder="Nội dung hồ sơ...">
+    <input type="number" id="txtYear" value="2025">
+    <button onclick="saveData()">LƯU LÊN HỆ THỐNG</button>
+
+    <div id="display">Đang tải dữ liệu...</div>
+
+    <script>
+        const URL = 'https://vxwxgnedawqufifskelx.supabase.co';
+        const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ4d3hnbmVkYXdxdWZpZnNrZWx4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjY3MTIzNjYsImV4cCI6MjA4MjI4ODM2Nn0.P4N6u2Cjk0zK2_0A5L-mEw_z6s1biZOpp2mUV8cUGp0';
+        const sb = supabase.createClient(URL, KEY);
+
+        async function saveData() {
+            const c = document.getElementById('txtContent').value;
+            const y = document.getElementById('txtYear').value;
+            if(!c) return alert("Hãy nhập nội dung");
+
+            const { error } = await sb.from('notes').insert([{ content: c, year: parseInt(y) }]);
+            if (error) alert("Lỗi: " + error.message);
+            else { alert("Đã lưu!"); loadData(); }
+        }
+
+        async function loadData() {
+            const { data } = await sb.from('notes').select('*').order('year', {ascending: false});
+            const div = document.getElementById('display');
+            if (data && data.length > 0) {
+                div.innerHTML = data.map(i => `<div class="item"><b>Năm ${i.year}:</b> ${i.content}</div>`).join('');
+            } else { div.innerHTML = "Chưa có dữ liệu."; }
+        }
+        loadData();
+    </script>
